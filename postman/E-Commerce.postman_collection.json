@@ -1,0 +1,194 @@
+{
+  "info": {
+    "_postman_id": "735e17b1-1121-48b3-baf8-36ca3c84c159",
+    "name": "E-Commerce API",
+    "description": "API collection for the E-Commerce frontend. Signup POST requests create accounts and should only be sent with unique, intentional user data. The API's root URL returns 404; use the documented endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "List roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles"]
+            },
+            "description": "Fetch public signup roles (store id 2 and customer id 3). Admin is intentionally not offered for public registration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Roles request succeeds', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Roles response is an array', function () {",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Signup",
+      "description": "POST requests create user records. Replace all placeholder variables with unique, valid data before sending. Do not retry with the same email.",
+      "item": [
+        {
+          "name": "Sign up customer or admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{name}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"role_id\": {{customerRoleId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["signup"]
+            },
+            "description": "Use customerRoleId=3 for customer or role_id=1 for admin. Sending this request creates an account."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Signup request was accepted', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "pm.test('Signup returns a JSON response', function () {",
+                  "  pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sign up store",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{name}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"role_id\": {{storeRoleId}},\n  \"store\": {\n    \"name\": \"{{storeName}}\",\n    \"phone\": \"{{storePhone}}\",\n    \"tax_no\": \"{{taxNo}}\",\n    \"bank_account\": \"{{bankAccount}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["signup"]
+            },
+            "description": "Store role is id 2. Sending this request creates a store account."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "item": [
+        {
+          "name": "Log in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["login"]
+            },
+            "description": "Use credentials for an existing account. Do not send sample or placeholder credentials."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "name",
+      "value": "Replace before sending"
+    },
+    {
+      "key": "email",
+      "value": "replace-before-sending@example.invalid"
+    },
+    {
+      "key": "password",
+      "value": "Replace-123!"
+    },
+    {
+      "key": "customerRoleId",
+      "value": "3"
+    },
+    {
+      "key": "storeRoleId",
+      "value": "2"
+    },
+    {
+      "key": "storeName",
+      "value": "Replace before sending"
+    },
+    {
+      "key": "storePhone",
+      "value": "+905551234567"
+    },
+    {
+      "key": "taxNo",
+      "value": "T1234V123456"
+    },
+    {
+      "key": "bankAccount",
+      "value": "TR000000000000000000000000"
+    }
+  ]
+}

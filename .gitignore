@@ -1,0 +1,7 @@
+node_modules
+dist
+backend/target
+.idea/
+.env
+.env.*
+!.env.example
