@@ -7,9 +7,10 @@ import {
   setCartProductCount,
 } from "../store/shoppingCart.js";
 import { getProductPath } from "../utils/category.js";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
-function formatPrice(price) {
-  return new Intl.NumberFormat("tr-TR", {
+function formatPrice(price, language) {
+  return new Intl.NumberFormat(language === "tr" ? "tr-TR" : "en-US", {
     style: "currency",
     currency: "TRY",
   }).format(Number(price) || 0);
@@ -26,6 +27,7 @@ function getProductImage(product) {
 
 export function ShoppingCartPage() {
   const dispatch = useDispatch();
+  const { language, t } = useLanguage();
   const cart = useSelector((state) => state.shoppingCart.cart);
   const categories = useSelector((state) => state.products.categories);
   const productsTotal = cart.reduce(
@@ -41,13 +43,13 @@ export function ShoppingCartPage() {
     <main className="flex w-full flex-1 flex-col">
       <section className="flex w-full bg-slate-50">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10 lg:px-10">
-          <h1 className="text-2xl font-bold text-slate-800">Shopping Cart</h1>
+          <h1 className="text-2xl font-bold text-slate-800">{t("Shopping Cart")}</h1>
           <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-sm font-bold">
             <Link className="text-slate-800 hover:text-sky-500" to="/">
-              Home
+              {t("Home")}
             </Link>
             <span aria-hidden="true" className="text-slate-300">/</span>
-            <span aria-current="page" className="text-slate-400">Shopping Cart</span>
+            <span aria-current="page" className="text-slate-400">{t("Shopping Cart")}</span>
           </nav>
         </div>
       </section>
@@ -58,15 +60,15 @@ export function ShoppingCartPage() {
           {cart.length === 0 ? (
             <div className="flex min-h-72 flex-col items-center justify-center gap-4 text-center">
               <ShoppingCart aria-hidden="true" className="text-slate-300" size={44} />
-              <h2 className="text-xl font-bold text-slate-800">Your cart is empty</h2>
+              <h2 className="text-xl font-bold text-slate-800">{t("Your cart is empty")}</h2>
               <p className="text-sm text-slate-500">
-                Add products to your cart and they will appear here.
+                {t("Add products to your cart and they will appear here.")}
               </p>
               <Link
                 className="mt-2 flex min-h-11 items-center rounded-md bg-sky-500 px-6 text-sm font-bold text-white transition hover:bg-sky-400"
                 to="/shop"
               >
-                Browse products
+                {t("Browse products")}
               </Link>
             </div>
           ) : (
@@ -78,10 +80,10 @@ export function ShoppingCartPage() {
                       <th className="w-14 px-5 py-4">
                         <span className="sr-only">Select product</span>
                       </th>
-                      <th className="px-4 py-4">Product</th>
-                      <th className="px-4 py-4">Price</th>
-                      <th className="px-4 py-4">Quantity</th>
-                      <th className="px-4 py-4 text-right">Subtotal</th>
+                      <th className="px-4 py-4">{t("Product")}</th>
+                      <th className="px-4 py-4">{t("Price")}</th>
+                      <th className="px-4 py-4">{t("Quantity")}</th>
+                      <th className="px-4 py-4 text-right">{t("Subtotal")}</th>
                       <th className="w-14 px-5 py-4">
                         <span className="sr-only">Remove product</span>
                       </th>
@@ -144,7 +146,7 @@ export function ShoppingCartPage() {
                             </div>
                           </td>
                           <td className="whitespace-nowrap px-4 py-5 text-sm font-medium text-slate-600">
-                            {formatPrice(product.price)}
+                            {formatPrice(product.price, language)}
                           </td>
                           <td className="px-4 py-5">
                             <div className="flex w-fit items-center gap-3 rounded-md border border-slate-200 p-1">
@@ -178,7 +180,7 @@ export function ShoppingCartPage() {
                             </div>
                           </td>
                           <td className="whitespace-nowrap px-4 py-5 text-right text-sm font-bold text-slate-800">
-                            {formatPrice(lineTotal)}
+                            {formatPrice(lineTotal, language)}
                           </td>
                           <td className="px-5 py-5 text-right">
                             <button
@@ -204,10 +206,10 @@ export function ShoppingCartPage() {
                         </span>
                       </td>
                       <th className="px-4 py-5 text-sm font-bold text-slate-700">
-                        Products total
+                        {t("Products total")}
                       </th>
                       <td className="whitespace-nowrap px-4 py-5 text-right text-lg font-bold text-sky-600">
-                        {formatPrice(productsTotal)}
+                        {formatPrice(productsTotal, language)}
                       </td>
                       <td />
                     </tr>
@@ -219,10 +221,10 @@ export function ShoppingCartPage() {
                   className="text-sm font-bold text-slate-600 transition hover:text-sky-500"
                   to="/shop"
                 >
-                  Continue shopping
+                  {t("Continue shopping")}
                 </Link>
                 <p className="text-xs text-slate-400">
-                  Order summary and checkout will be available in the next step.
+                  {t("Order summary and checkout will be available in the next step.")}
                 </p>
               </div>
             </div>
@@ -237,31 +239,31 @@ export function ShoppingCartPage() {
               className="mb-5 text-xl font-bold text-slate-800"
               id="order-summary-title"
             >
-              Order Summary
+              {t("Order Summary")}
             </h2>
             <dl className="flex flex-col gap-4 text-sm">
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Products total</dt>
+                <dt className="text-slate-500">{t("Products total")}</dt>
                 <dd className="whitespace-nowrap font-semibold text-slate-800">
-                  {formatPrice(productsTotal)}
+                  {formatPrice(productsTotal, language)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Shipping</dt>
+                <dt className="text-slate-500">{t("Shipping")}</dt>
                 <dd className="whitespace-nowrap font-semibold text-slate-800">
-                  {formatPrice(shippingTotal)}
+                  {formatPrice(shippingTotal, language)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Discount</dt>
+                <dt className="text-slate-500">{t("Discount")}</dt>
                 <dd className="whitespace-nowrap font-semibold text-emerald-600">
-                  -{formatPrice(discountTotal)}
+                  -{formatPrice(discountTotal, language)}
                 </dd>
               </div>
               <div className="mt-1 flex items-center justify-between gap-4 border-t border-slate-200 pt-4">
-                <dt className="font-bold text-slate-800">Grand total</dt>
+                <dt className="font-bold text-slate-800">{t("Grand total")}</dt>
                 <dd className="whitespace-nowrap text-lg font-bold text-sky-600">
-                  {formatPrice(grandTotal)}
+                  {formatPrice(grandTotal, language)}
                 </dd>
               </div>
             </dl>
@@ -279,7 +281,7 @@ export function ShoppingCartPage() {
               }}
               to="/checkout"
             >
-              Create Order
+              {t("Create Order")}
             </Link>
           </aside>
         </div>

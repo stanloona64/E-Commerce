@@ -7,6 +7,7 @@ import {
   Twitter,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 const contactOptions = [
   {
@@ -30,21 +31,23 @@ const contactOptions = [
 ];
 
 export function ContactPage() {
+  const { t } = useLanguage();
+
   return (
     <main className="flex w-full flex-1 flex-col">
       <section className="flex w-full bg-slate-50">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10 lg:px-10">
-          <h1 className="text-2xl font-bold text-slate-800">Contact</h1>
+          <h1 className="text-2xl font-bold text-slate-800">{t("Contact")}</h1>
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-3 text-sm font-bold"
           >
             <Link className="text-slate-800 hover:text-sky-500" to="/">
-              Home
+              {t("Home")}
             </Link>
             <span aria-hidden="true" className="text-slate-300">/</span>
             <span aria-current="page" className="text-slate-400">
-              Contact
+              {t("Contact")}
             </span>
           </nav>
         </div>
@@ -54,14 +57,13 @@ export function ContactPage() {
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:flex-row lg:gap-16 lg:px-10 lg:py-20">
           <div className="flex w-full flex-col gap-6 lg:w-2/5">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-500">
-              Get in touch
+              {t("Get in touch")}
             </p>
             <h2 className="text-4xl font-bold leading-tight text-slate-800 sm:text-5xl">
-              We&apos;d love to hear from you.
+              {t("We'd love to hear from you.")}
             </h2>
             <p className="max-w-lg text-base leading-7 text-slate-500">
-              Questions about an order or need a hand finding something? Our
-              friendly team is ready to help.
+              {t("Questions about an order or need a hand finding something? Our friendly team is ready to help.")}
             </p>
 
             <div className="flex flex-col gap-5 pt-2">
@@ -77,10 +79,10 @@ export function ContactPage() {
                     <Icon aria-hidden="true" size={20} />
                   </span>
                   <span className="flex flex-col gap-1">
-                    <span className="font-bold text-slate-800">{title}</span>
+                    <span className="font-bold text-slate-800">{t(title)}</span>
                     {details.map((detail) => (
                       <span className="text-sm text-slate-500" key={detail}>
-                        {detail}
+                        {t(detail)}
                       </span>
                     ))}
                   </span>
@@ -89,7 +91,7 @@ export function ContactPage() {
             </div>
 
             <div className="flex items-center gap-5 pt-2 text-sky-500">
-              <span className="text-sm font-bold text-slate-700">Follow us</span>
+              <span className="text-sm font-bold text-slate-700">{t("Follow us")}</span>
               <a aria-label="Facebook" href="#contact-social">
                 <Facebook aria-hidden="true" size={19} />
               </a>
@@ -104,10 +106,9 @@ export function ContactPage() {
 
           <div className="flex w-full flex-col gap-6 rounded-xl bg-slate-50 p-5 sm:p-8 lg:w-3/5 lg:p-10">
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-bold text-slate-800">Send us a message</h2>
+              <h2 className="text-2xl font-bold text-slate-800">{t("Send us a message")}</h2>
               <p className="text-sm leading-6 text-slate-500">
-                Fill out the form and your email app will open with your message
-                ready to send.
+                {t("Fill out the form and your email app will open with your message ready to send.")}
               </p>
             </div>
 
@@ -118,17 +119,17 @@ export function ContactPage() {
               method="post"
             >
               <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-                Your name
+                {t("Your name")}
                 <input
                   autoComplete="name"
                   className="h-12 w-full rounded-md border border-slate-200 bg-white px-4 font-normal outline-none transition placeholder:text-slate-400 focus:border-sky-400"
                   name="Name"
-                  placeholder="Enter your name"
+                  placeholder={t("Enter your name")}
                   required
                 />
               </label>
               <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-                Email address
+                {t("Email address")}
                 <input
                   autoComplete="email"
                   className="h-12 w-full rounded-md border border-slate-200 bg-white px-4 font-normal outline-none transition placeholder:text-slate-400 focus:border-sky-400"
@@ -139,20 +140,20 @@ export function ContactPage() {
                 />
               </label>
               <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-                Subject
+                {t("Subject")}
                 <input
                   className="h-12 w-full rounded-md border border-slate-200 bg-white px-4 font-normal outline-none transition placeholder:text-slate-400 focus:border-sky-400"
                   name="Subject"
-                  placeholder="How can we help?"
+                  placeholder={t("How can we help?")}
                   required
                 />
               </label>
               <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-                Message
+                {t("Message")}
                 <textarea
                   className="min-h-36 w-full resize-y rounded-md border border-slate-200 bg-white p-4 font-normal outline-none transition placeholder:text-slate-400 focus:border-sky-400"
                   name="Message"
-                  placeholder="Write your message here..."
+                  placeholder={t("Write your message here...")}
                   required
                   rows={5}
                 />
@@ -161,7 +162,7 @@ export function ContactPage() {
                 className="flex min-h-12 w-full items-center justify-center rounded-md bg-sky-500 px-6 text-sm font-bold text-white transition hover:bg-sky-400 sm:w-fit"
                 type="submit"
               >
-                Send message
+                {t("Send message")}
               </button>
             </form>
           </div>
@@ -175,7 +176,7 @@ export function ContactPage() {
       >
         <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-3 px-5 py-12 text-center sm:px-8 sm:py-16 lg:px-10">
           <MapPin aria-hidden="true" className="text-sky-500" size={28} />
-          <h2 className="text-2xl font-bold text-slate-800">Come say hello</h2>
+          <h2 className="text-2xl font-bold text-slate-800">{t("Come say hello")}</h2>
           <p className="text-sm text-slate-500">
             4517 Washington Ave., Manchester, Kentucky 39495
           </p>
@@ -185,7 +186,7 @@ export function ContactPage() {
             rel="noreferrer"
             target="_blank"
           >
-            Get directions
+            {t("Get directions")}
           </a>
         </div>
       </section>

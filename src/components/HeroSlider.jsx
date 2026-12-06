@@ -2,33 +2,28 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 import "swiper/css";
 
 const slides = [
   {
-    eyebrow: "Fresh picks, delivered",
-    title: "GROCERIES DELIVERY",
-    text: "Good food, thoughtful choices, and everyday favorites delivered to your door.",
+    eyebrow: "Summer 2025",
+    title: "NEW COLLECTION",
+    text: "We know how large objects will act, but things on a small scale.",
     image:
-      "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=2000&q=85",
+      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85",
   },
   {
-    eyebrow: "A little something special",
-    title: "MAKE EVERY DAY TASTY",
-    text: "Discover pantry staples and new flavors selected for your table.",
+    eyebrow: "Find your everyday favorite",
+    title: "STYLE THAT MOVES WITH YOU",
+    text: "Thoughtful essentials and new-season pieces for every day.",
     image:
-      "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=2000&q=85",
-  },
-  {
-    eyebrow: "Better basics, better living",
-    title: "GOOD THINGS GROW HERE",
-    text: "Shop fresh ingredients and feel-good finds for the whole family.",
-    image:
-      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=2000&q=85",
+      "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85",
   },
 ];
 
 export function HeroSlider() {
+  const { t } = useLanguage();
   const swiperRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -47,29 +42,30 @@ export function HeroSlider() {
         >
           {slides.map((slide) => (
             <SwiperSlide className="flex" key={slide.title}>
-              <div className="relative flex min-h-[440px] w-full items-center justify-center overflow-hidden bg-slate-800 sm:min-h-[520px] lg:min-h-[560px]">
+              <div className="relative flex min-h-[420px] w-full items-center overflow-hidden bg-cyan-500 sm:min-h-[500px] lg:min-h-[540px]">
                 <img
                   alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute inset-y-0 right-0 h-full w-[72%] object-cover object-[center_30%] sm:w-3/5"
                   src={slide.image}
                 />
-                <div className="absolute inset-0 bg-slate-950/55" />
-                <div className="relative flex max-w-3xl flex-col items-center px-6 py-16 text-center text-white">
-                  <p className="mb-4 text-sm font-bold uppercase tracking-[0.24em] text-white/85">
-                    {slide.eyebrow}
-                  </p>
-                  <h1 className="text-4xl font-extrabold leading-tight tracking-wide sm:text-5xl lg:text-6xl">
-                    {slide.title}
-                  </h1>
-                  <p className="mt-5 max-w-xl text-base leading-7 text-white/90 sm:text-lg">
-                    {slide.text}
-                  </p>
-                  <a
-                    className="mt-7 flex items-center justify-center rounded-md bg-sky-500 px-8 py-3 text-base font-bold text-white transition hover:bg-sky-400"
-                    href="#products"
-                  >
-                    Start Now
-                  </a>
+                <div className="relative mx-auto flex w-full max-w-[1200px] px-8 py-16 text-white sm:px-12 lg:px-16">
+                  <div className="max-w-[58%] sm:max-w-md">
+                    <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white sm:text-sm">
+                      {t(slide.eyebrow)}
+                    </p>
+                    <h1 className="text-3xl font-extrabold leading-tight tracking-wide sm:text-5xl">
+                      {t(slide.title)}
+                    </h1>
+                    <p className="mt-5 max-w-sm text-xs leading-6 text-white sm:text-base">
+                      {t(slide.text)}
+                    </p>
+                    <a
+                      className="mt-7 inline-flex items-center justify-center rounded-md bg-emerald-500 px-6 py-3 text-xs font-bold uppercase text-white transition hover:bg-emerald-400 sm:px-8 sm:text-sm"
+                      href="#products"
+                    >
+                      {t("Shop now")}
+                    </a>
+                  </div>
                 </div>
               </div>
             </SwiperSlide>

@@ -1,6 +1,11 @@
 import { api } from "../services/api.js";
 import catalogApi from "../services/catalogApi.js";
 import { setAddressList, setCreditCards, setRoles } from "./client.js";
+import { fetchFakeStoreProductById } from "../utils/fakeStoreProducts.js";
+import {
+  isHiddenCatalogCategory,
+  normalizeCatalogProduct,
+} from "../utils/catalogProductRules.js";
 import {
   failProductDetailFetch,
   failProductsFetch,
@@ -62,7 +67,7 @@ export function fetchCategoriesIfNeeded() {
             throw new Error("Categories API response must be an array.");
           }
 
-          const categories = data.map((category) => {
+          const categories = data.filter((category) => !isHiddenCatalogCategory(category)).map((category) => {
             const gender =
               category.gender === "k"
                 ? "kadin"
@@ -103,11 +108,12 @@ export function fetchCategoriesIfNeeded() {
 }
 
 export function fetchProducts(parameters = {}) {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     const requestId = ++productsRequestId;
     dispatch(startProductsFetch(requestId));
 
     try {
+      await dispatch(fetchCategoriesIfNeeded());
       const { data } = await catalogApi.get("/products", {
         params: {
           ...(parameters.category ? { category: parameters.category } : {}),
@@ -126,8 +132,19 @@ export function fetchProducts(parameters = {}) {
         throw new Error("Products API response must contain products and total.");
       }
 
-      dispatch(setProducts(data.products, Number(data.total), requestId));
-      return data.products;
+      const categories = getState().products.categories;
+      const products = data.products
+        .map((product) => normalizeCatalogProduct(product, categories))
+        .filter(
+          (product) =>
+            product &&
+            (!parameters.category ||
+              String(product.category_id) === String(parameters.category)),
+        );
+      const removedCount = data.products.length - products.length;
+      const total = Math.max(0, Number(data.total) - removedCount);
+      dispatch(setProducts(products, total, requestId));
+      return products;
     } catch (error) {
       dispatch(failProductsFetch(requestId));
       throw error;
@@ -136,18 +153,33 @@ export function fetchProducts(parameters = {}) {
 }
 
 export function fetchProductById(productId) {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
     const requestId = ++detailRequestId;
     dispatch(startProductDetailFetch(productId, requestId));
 
     try {
+      if (String(productId).startsWith("fakestore-")) {
+        const product = await fetchFakeStoreProductById(productId);
+        dispatch(setSelectedProduct(product, requestId));
+        return product;
+      }
+
+      await dispatch(fetchCategoriesIfNeeded());
       const { data } = await catalogApi.get(`/products/${productId}`);
       if (!data || String(data.id) !== String(productId)) {
         throw new Error("Product API returned an invalid product.");
       }
 
-      dispatch(setSelectedProduct(data, requestId));
-      return data;
+      const product = normalizeCatalogProduct(
+        data,
+        getState().products.categories,
+      );
+      if (!product) {
+        throw new Error("This catalog product is unavailable.");
+      }
+
+      dispatch(setSelectedProduct(product, requestId));
+      return product;
     } catch (error) {
       dispatch(failProductDetailFetch(requestId));
       throw error;

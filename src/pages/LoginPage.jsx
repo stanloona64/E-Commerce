@@ -2,14 +2,15 @@ import { useState } from "react";
 import { AlertCircle, LoaderCircle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
-import { Link, useHistory, useLocation } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 import { toast } from "react-toastify";
 import { login } from "../store/auth.js";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 export function LoginPage() {
   const dispatch = useDispatch();
+  const { t } = useLanguage();
   const history = useHistory();
-  const location = useLocation();
   const [submitError, setSubmitError] = useState("");
   const {
     register,
@@ -27,10 +28,7 @@ export function LoginPage() {
     setSubmitError("");
     try {
       await dispatch(login({ email: email.trim(), password }, rememberMe));
-      const previousPage = location.state?.from;
-      const destination =
-        previousPage && previousPage !== "/login" ? previousPage : "/";
-      history.replace(destination);
+      history.replace("/shop");
     } catch (error) {
       setSubmitError(error.message);
       toast.error(error.message);
@@ -44,13 +42,13 @@ export function LoginPage() {
     <main className="flex w-full flex-1 flex-col">
       <section className="flex w-full bg-slate-50">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10 lg:px-10">
-          <h1 className="text-2xl font-bold text-slate-800">Login</h1>
+          <h1 className="text-2xl font-bold text-slate-800">{t("Login")}</h1>
           <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-sm font-bold">
             <Link className="text-slate-800 hover:text-sky-500" to="/">
-              Home
+              {t("Home")}
             </Link>
             <span aria-hidden="true" className="text-slate-300">/</span>
-            <span aria-current="page" className="text-slate-400">Login</span>
+            <span aria-current="page" className="text-slate-400">{t("Login")}</span>
           </nav>
         </div>
       </section>
@@ -63,9 +61,9 @@ export function LoginPage() {
             onSubmit={handleSubmit(onSubmit)}
           >
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-bold text-slate-800">Welcome back</h2>
+              <h2 className="text-2xl font-bold text-slate-800">{t("Welcome back")}</h2>
               <p className="text-sm leading-6 text-slate-500">
-                Enter your account details to continue.
+                {t("Enter your account details to continue.")}
               </p>
             </div>
 
@@ -80,37 +78,37 @@ export function LoginPage() {
             )}
 
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Email
+              {t("Email")}
               <input
                 autoComplete="email"
                 className={inputClassName}
                 placeholder="you@example.com"
                 type="email"
                 {...register("email", {
-                  required: "Email is required.",
+                  required: t("Email is required."),
                   validate: (value) =>
                     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ||
-                    "Enter a valid email address.",
+                    t("Enter a valid email address."),
                 })}
               />
               {errors.email?.message && (
                 <span className="text-sm font-medium text-rose-600">
-                  {errors.email.message}
+                  {t(errors.email.message)}
                 </span>
               )}
             </label>
 
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Password
+              {t("Password")}
               <input
                 autoComplete="current-password"
                 className={inputClassName}
                 type="password"
-                {...register("password", { required: "Password is required." })}
+                {...register("password", { required: t("Password is required.") })}
               />
               {errors.password?.message && (
                 <span className="text-sm font-medium text-rose-600">
-                  {errors.password.message}
+                  {t(errors.password.message)}
                 </span>
               )}
             </label>
@@ -121,7 +119,7 @@ export function LoginPage() {
                 type="checkbox"
                 {...register("rememberMe")}
               />
-              Remember me
+              {t("Remember me")}
             </label>
 
             <button
@@ -132,13 +130,13 @@ export function LoginPage() {
               {isSubmitting && (
                 <LoaderCircle aria-hidden="true" className="animate-spin" size={18} />
               )}
-              {isSubmitting ? "Signing in..." : "Sign in"}
+              {isSubmitting ? t("Signing in...") : t("Sign in")}
             </button>
 
             <p className="text-center text-sm text-slate-500">
-              Don&apos;t have an account?{" "}
+              {t("Don't have an account?")}{" "}
               <Link className="font-bold text-sky-500 hover:text-slate-800" to="/signup">
-                Sign up
+                {t("Sign up")}
               </Link>
             </p>
           </form>

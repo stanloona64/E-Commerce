@@ -6,6 +6,7 @@ import { Link, useHistory } from "react-router-dom";
 import { toast } from "react-toastify";
 import { api } from "../services/api.js";
 import { fetchRolesIfNeeded } from "../store/thunks.js";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 const PASSWORD_RULES = {
   minLength: 8,
@@ -57,6 +58,7 @@ function FieldError({ children }) {
 export function SignupPage() {
   const history = useHistory();
   const dispatch = useDispatch();
+  const { t } = useLanguage();
   const roles = useSelector((state) => state.client.roles);
   const [rolesLoading, setRolesLoading] = useState(true);
   const [rolesError, setRolesError] = useState("");
@@ -138,7 +140,7 @@ export function SignupPage() {
 
     try {
       await api.post("/signup", payload);
-      toast.success("Registration successful.");
+      toast.success(t("Registration successful."));
       history.goBack();
     } catch (error) {
       const message = getErrorMessage(error);
@@ -154,13 +156,13 @@ export function SignupPage() {
     <main className="flex w-full flex-1 flex-col">
       <section className="flex w-full bg-slate-50">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10 lg:px-10">
-          <h1 className="text-2xl font-bold text-slate-800">Create account</h1>
+          <h1 className="text-2xl font-bold text-slate-800">{t("Create account")}</h1>
           <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-sm font-bold">
             <Link className="text-slate-800 hover:text-sky-500" to="/">
-              Home
+              {t("Home")}
             </Link>
             <span aria-hidden="true" className="text-slate-300">/</span>
-            <span aria-current="page" className="text-slate-400">Sign Up</span>
+            <span aria-current="page" className="text-slate-400">{t("Sign Up")}</span>
           </nav>
         </div>
       </section>
@@ -173,9 +175,9 @@ export function SignupPage() {
             onSubmit={handleSubmit(onSubmit)}
           >
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl font-bold text-slate-800">Join Bandage</h2>
+              <h2 className="text-2xl font-bold text-slate-800">{t("Join Bandage")}</h2>
               <p className="text-sm leading-6 text-slate-500">
-                Create an account to get started. All fields are required.
+                {t("Create an account to get started. All fields are required.")}
               </p>
             </div>
 
@@ -190,81 +192,81 @@ export function SignupPage() {
             )}
 
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Name
+              {t("Name")}
               <input
                 autoComplete="name"
                 className={inputClassName}
-                placeholder="Your full name"
+                placeholder={t("Your full name")}
                 {...register("name", {
-                  required: "Name is required.",
+                  required: t("Name is required."),
                   validate: (value) =>
-                    value.trim().length >= 3 || "Name must be at least 3 characters.",
+                    value.trim().length >= 3 || t("Name must be at least 3 characters."),
                 })}
               />
-              <FieldError>{errors.name?.message}</FieldError>
+              <FieldError>{t(errors.name?.message || "")}</FieldError>
             </label>
 
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Email
+              {t("Email")}
               <input
                 autoComplete="email"
                 className={inputClassName}
                 placeholder="you@example.com"
                 type="email"
                 {...register("email", {
-                  required: "Email is required.",
+                  required: t("Email is required."),
                   validate: (value) =>
                     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ||
-                    "Enter a valid email address.",
+                    t("Enter a valid email address."),
                 })}
               />
-              <FieldError>{errors.email?.message}</FieldError>
+              <FieldError>{t(errors.email?.message || "")}</FieldError>
             </label>
 
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Password
+              {t("Password")}
               <input
                 autoComplete="new-password"
                 className={inputClassName}
                 type="password"
                 {...register("password", {
-                  required: "Password is required.",
+                  required: t("Password is required."),
                   validate: (value) =>
                     (value.length >= PASSWORD_RULES.minLength &&
                       PASSWORD_RULES.lower.test(value) &&
                       PASSWORD_RULES.upper.test(value) &&
                       PASSWORD_RULES.number.test(value) &&
                       PASSWORD_RULES.special.test(value)) ||
-                    "Use at least 8 characters with uppercase, lowercase, a number, and a special character.",
+                    t("Use at least 8 characters with uppercase, lowercase, a number, and a special character."),
                 })}
               />
-              <FieldError>{errors.password?.message}</FieldError>
+              <FieldError>{t(errors.password?.message || "")}</FieldError>
             </label>
 
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Confirm password
+              {t("Confirm password")}
               <input
                 autoComplete="new-password"
                 className={inputClassName}
                 type="password"
                 {...register("confirmPassword", {
-                  required: "Please confirm your password.",
+                  required: t("Please confirm your password."),
                   validate: (value) =>
-                    value === getValues("password") || "Passwords do not match.",
+                    value === getValues("password") || t("Passwords do not match."),
                 })}
               />
-              <FieldError>{errors.confirmPassword?.message}</FieldError>
+              <FieldError>{t(errors.confirmPassword?.message || "")}</FieldError>
             </label>
 
             <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-              Role
+              {t("Role")}
               <select
                 className={inputClassName}
                 disabled={rolesLoading || Boolean(rolesError)}
-                {...register("role_id", { required: "Please select a role." })}
+                {...register("role_id", { required: t("Please select a role.") })}
               >
                 <option value="">
-                  {rolesLoading ? "Loading roles..." : "Select a role"}
+                  {rolesLoading ? t("Loading roles...") : t("Select a role")}
                 </option>
                 {roles.map((role) => (
                   <option key={role.id} value={role.id}>
@@ -272,7 +274,7 @@ export function SignupPage() {
                   </option>
                 ))}
               </select>
-              <FieldError>{errors.role_id?.message}</FieldError>
+              <FieldError>{t(errors.role_id?.message || "")}</FieldError>
             </label>
 
             {rolesError && (
@@ -286,72 +288,72 @@ export function SignupPage() {
                   onClick={() => setRolesRetry((retry) => retry + 1)}
                   type="button"
                 >
-                  Retry loading roles
+                  {t("Retry loading roles")}
                 </button>
               </div>
             )}
 
             {isStore && (
               <div className="flex flex-col gap-5 border-t border-slate-100 pt-6">
-                <h3 className="text-lg font-bold text-slate-800">Store details</h3>
+                <h3 className="text-lg font-bold text-slate-800">{t("Store details")}</h3>
                 <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-                  Store name
+                  {t("Store name")}
                   <input
                     className={inputClassName}
                     {...register("store_name", {
-                      required: "Store name is required.",
+                      required: t("Store name is required."),
                       validate: (value) =>
                         value.trim().length >= 3 ||
-                        "Store name must be at least 3 characters.",
+                        t("Store name must be at least 3 characters."),
                     })}
                   />
-                  <FieldError>{errors.store_name?.message}</FieldError>
+                  <FieldError>{t(errors.store_name?.message || "")}</FieldError>
                 </label>
                 <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-                  Store phone (Türkiye)
+                  {t("Store phone (Türkiye)")}
                   <input
                     autoComplete="tel"
                     className={inputClassName}
                     placeholder="+90 5XX XXX XX XX"
                     type="tel"
                     {...register("phone", {
-                      required: "Store phone is required.",
+                      required: t("Store phone is required."),
                       validate: (value) =>
                         isValidTurkishPhone(value) ||
-                        "Enter a valid Türkiye phone number.",
+                        t("Enter a valid Türkiye phone number."),
                     })}
                   />
-                  <FieldError>{errors.phone?.message}</FieldError>
+                  <FieldError>{t(errors.phone?.message || "")}</FieldError>
                 </label>
                 <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-                  Tax ID
+                  {t("Tax ID")}
                   <input
                     className={inputClassName}
                     placeholder="T1234V123456"
                     {...register("tax_no", {
-                      required: "Tax ID is required.",
+                      required: t("Tax ID is required."),
                       pattern: {
                         value: /^T\d{4}V\d{6}$/,
-                        message: "Tax ID must match TXXXXVXXXXXX.",
+                        message: t("Tax ID must match TXXXXVXXXXXX."),
                       },
                     })}
                   />
-                  <FieldError>{errors.tax_no?.message}</FieldError>
+                  <FieldError>{t(errors.tax_no?.message || "")}</FieldError>
                 </label>
                 <label className="flex flex-col gap-2 text-sm font-semibold text-slate-700">
-                  Bank account (Turkish IBAN)
+                  {t("Bank account (Turkish IBAN)")}
                   <input
                     autoComplete="off"
                     className={inputClassName}
                     placeholder="TR00 0000 0000 0000 0000 0000 00"
                     {...register("bank_account", {
-                      required: "Bank account is required.",
+                      required: t("Bank account is required."),
                       validate: (value) =>
                         isValidTurkishIban(value) ||
-                        "Enter a valid Turkish IBAN.",
+                        t("Enter a valid Turkish IBAN."),
                     })}
                   />
-                  <FieldError>{errors.bank_account?.message}</FieldError>
+                  <FieldError>{t(errors.bank_account?.message || "")}</FieldError>
                 </label>
               </div>
             )}
@@ -364,7 +366,7 @@ export function SignupPage() {
               {isSubmitting && (
                 <LoaderCircle aria-hidden="true" className="animate-spin" size={18} />
               )}
-              {isSubmitting ? "Creating account..." : "Create account"}
+              {isSubmitting ? t("Creating account...") : t("Create account")}
             </button>
           </form>
         </div>

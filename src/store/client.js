@@ -3,6 +3,7 @@ const initialState = {
   addressList: [],
   creditCards: [],
   roles: [],
+  favorites: [],
   theme: "",
   language: "",
 };
@@ -17,6 +18,8 @@ export function clientReducer(state = initialState, action) {
       return { ...state, creditCards: action.payload };
     case "client/SET_ROLES":
       return { ...state, roles: action.payload };
+    case "client/SET_FAVORITES":
+      return { ...state, favorites: action.payload };
     case "client/SET_THEME":
       return { ...state, theme: action.payload };
     case "client/SET_LANGUAGE":
@@ -36,6 +39,10 @@ export const setCreditCards = (creditCards) => ({
   payload: creditCards,
 });
 export const setRoles = (roles) => ({ type: "client/SET_ROLES", payload: roles });
+export const setFavorites = (favorites) => ({
+  type: "client/SET_FAVORITES",
+  payload: favorites,
+});
 export const setTheme = (theme) => ({ type: "client/SET_THEME", payload: theme });
 export const setLanguage = (language) => ({
   type: "client/SET_LANGUAGE",

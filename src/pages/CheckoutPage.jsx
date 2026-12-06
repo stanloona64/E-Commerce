@@ -26,6 +26,7 @@ import {
   updateUserAddress,
 } from "../store/thunks.js";
 import { setCart } from "../store/shoppingCart.js";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 const cities = [
   "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya", "Ankara",
@@ -55,14 +56,15 @@ const emptyAddress = {
   address: "",
 };
 
-function formatPrice(price) {
-  return new Intl.NumberFormat("tr-TR", {
+function formatPrice(price, language) {
+  return new Intl.NumberFormat(language === "tr" ? "tr-TR" : "en-US", {
     style: "currency",
     currency: "TRY",
   }).format(price);
 }
 
 function AddressForm({ address, onCancel, onSubmit, saving }) {
+  const { t } = useLanguage();
   const [values, setValues] = useState(address || emptyAddress);
   const inputClass =
     "h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition focus:border-sky-400";
@@ -81,7 +83,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
   return (
     <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={submit}>
       <label className={labelClass}>
-        Address title
+        {t("Address title")}
         <input
           autoComplete="address-line1"
           className={inputClass}
@@ -93,7 +95,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
         />
       </label>
       <label className={labelClass}>
-        Phone
+        {t("Phone")}
         <input
           autoComplete="tel"
           className={inputClass}
@@ -106,7 +108,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
         />
       </label>
       <label className={labelClass}>
-        Name
+        {t("Name")}
         <input
           autoComplete="given-name"
           className={inputClass}
@@ -118,7 +120,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
         />
       </label>
       <label className={labelClass}>
-        Surname
+        {t("Surname")}
         <input
           autoComplete="family-name"
           className={inputClass}
@@ -130,7 +132,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
         />
       </label>
       <label className={labelClass}>
-        City (İl)
+        {t("City (İl)")}
         <select
           autoComplete="address-level1"
           className={inputClass}
@@ -139,7 +141,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
           required
           value={values.city}
         >
-          <option value="">Select a city</option>
+          <option value="">{t("Select a city")}</option>
           {cities.map((city) => (
             <option key={city} value={city.toLocaleLowerCase("tr-TR")}>
               {city}
@@ -148,7 +150,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
         </select>
       </label>
       <label className={labelClass}>
-        District (İlçe)
+        {t("District (İlçe)")}
         <input
           autoComplete="address-level2"
           className={inputClass}
@@ -160,7 +162,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
         />
       </label>
       <label className={labelClass}>
-        Neighborhood (Mahalle)
+        {t("Neighborhood (Mahalle)")}
         <input
           className={inputClass}
           maxLength={120}
@@ -171,7 +173,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
         />
       </label>
       <label className={`${labelClass} sm:col-span-2`}>
-        Address details (street, building and door number)
+        {t("Address details (street, building and door number)")}
         <textarea
           autoComplete="street-address"
           className="min-h-24 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-sky-400"
@@ -190,14 +192,14 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
           type="submit"
         >
           {saving && <LoaderCircle aria-hidden="true" className="animate-spin" size={16} />}
-          Save address
+          {t("Save address")}
         </button>
         <button
           className="min-h-11 rounded-md border border-slate-200 px-5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
           onClick={onCancel}
           type="button"
         >
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
     </form>
@@ -205,6 +207,7 @@ function AddressForm({ address, onCancel, onSubmit, saving }) {
 }
 
 function CardForm({ card, onCancel, onSubmit, saving }) {
+  const { t } = useLanguage();
   const [values, setValues] = useState({
     card_no: "",
     expire_month: card?.expire_month || "",
@@ -235,7 +238,7 @@ function CardForm({ card, onCancel, onSubmit, saving }) {
   return (
     <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={submit}>
       <label className={`${labelClass} sm:col-span-2`}>
-        Card number
+        {t("Card number")}
         <input
           autoComplete="cc-number"
           className={inputClass}
@@ -244,13 +247,13 @@ function CardForm({ card, onCancel, onSubmit, saving }) {
           name="card_no"
           onChange={updateField}
           pattern="[0-9]{12,19}"
-          placeholder={card ? "Enter the full card number to update" : "1234123412341234"}
+          placeholder={card ? t("Enter the full card number to update") : "1234123412341234"}
           required
           value={values.card_no}
         />
       </label>
       <label className={labelClass}>
-        Expiry month
+        {t("Expiry month")}
         <select
           autoComplete="cc-exp-month"
           className={inputClass}
@@ -259,14 +262,14 @@ function CardForm({ card, onCancel, onSubmit, saving }) {
           required
           value={values.expire_month}
         >
-          <option value="">Month</option>
+          <option value="">{t("Month")}</option>
           {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
             <option key={month} value={month}>{String(month).padStart(2, "0")}</option>
           ))}
         </select>
       </label>
       <label className={labelClass}>
-        Expiry year
+        {t("Expiry year")}
         <select
           autoComplete="cc-exp-year"
           className={inputClass}
@@ -275,14 +278,14 @@ function CardForm({ card, onCancel, onSubmit, saving }) {
           required
           value={values.expire_year}
         >
-          <option value="">Year</option>
+          <option value="">{t("Year")}</option>
           {Array.from({ length: 15 }, (_, index) => new Date().getFullYear() + index).map((year) => (
             <option key={year} value={year}>{year}</option>
           ))}
         </select>
       </label>
       <label className={`${labelClass} sm:col-span-2`}>
-        Name on card
+        {t("Name on card")}
         <input
           autoComplete="cc-name"
           className={inputClass}
@@ -300,14 +303,14 @@ function CardForm({ card, onCancel, onSubmit, saving }) {
           type="submit"
         >
           {saving && <LoaderCircle aria-hidden="true" className="animate-spin" size={16} />}
-          Save card
+          {t("Save card")}
         </button>
         <button
           className="min-h-11 rounded-md border border-slate-200 px-5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
           onClick={onCancel}
           type="button"
         >
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
     </form>
@@ -322,6 +325,7 @@ function AddressCard({
   onDelete,
   deleting,
 }) {
+  const { t } = useLanguage();
   return (
     <article
       className={`rounded-lg border p-4 transition ${
@@ -330,7 +334,7 @@ function AddressCard({
     >
       <div className="flex items-start gap-3">
         <input
-          aria-label={`Use ${address.title} address`}
+          aria-label={`${t("Use")} ${address.title} ${t("address")}`}
           checked={selected}
           className="mt-1 h-4 w-4 accent-sky-500"
           onChange={onSelect}
@@ -349,7 +353,7 @@ function AddressCard({
         </div>
         <div className="flex shrink-0 gap-2">
           <button
-            aria-label={`Edit ${address.title}`}
+            aria-label={`${t("Edit")} ${address.title}`}
             className="rounded p-1 text-slate-500 hover:bg-white hover:text-sky-600"
             onClick={onEdit}
             type="button"
@@ -357,7 +361,7 @@ function AddressCard({
             <Pencil aria-hidden="true" size={16} />
           </button>
           <button
-            aria-label={`Delete ${address.title}`}
+            aria-label={`${t("Delete")} ${address.title}`}
             className="rounded p-1 text-slate-500 hover:bg-white hover:text-rose-600"
             disabled={deleting}
             onClick={onDelete}
@@ -393,10 +397,11 @@ function AddressSection({
   selectedId,
   title,
 }) {
+  const { t } = useLanguage();
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-slate-800">{title}</h2>
+        <h2 className="text-lg font-bold text-slate-800">{t(title)}</h2>
         {section === "shipping" && (
           <label className="flex items-center gap-2 text-sm text-slate-600">
             <input
@@ -405,7 +410,7 @@ function AddressSection({
               onChange={(event) => onBillingSameChange(event.target.checked)}
               type="checkbox"
             />
-            Use the same address for billing
+            {t("Use the same address for billing")}
           </label>
         )}
       </div>
@@ -417,7 +422,7 @@ function AddressSection({
           type="button"
         >
           <Plus aria-hidden="true" size={24} />
-          Add Address
+          {t("Add Address")}
         </button>
         {addresses.map((address) => (
           <AddressCard
@@ -433,7 +438,7 @@ function AddressSection({
       </div>
       {addressFormFor === section && (
         <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:p-5">
-          <h3 className="font-bold text-slate-800">Add a new address</h3>
+          <h3 className="font-bold text-slate-800">{t("Add a new address")}</h3>
           <AddressForm
             address={emptyAddress}
             onCancel={onCancelAddressForm}
@@ -464,13 +469,14 @@ function CreditCardSection({
   savingCard,
   selectedCardId,
 }) {
+  const { t } = useLanguage();
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-800">Payment Method</h2>
+          <h2 className="text-lg font-bold text-slate-800">{t("Payment Method")}</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Select a saved card or add a new one.
+            {t("Select a saved card or add a new one.")}
           </p>
         </div>
         <button
@@ -479,7 +485,7 @@ function CreditCardSection({
           type="button"
         >
           <Plus aria-hidden="true" size={17} />
-          Add new card
+          {t("Add new card")}
         </button>
       </div>
 
@@ -492,8 +498,8 @@ function CreditCardSection({
       {cards.length === 0 && !cardFormOpen ? (
         <div className="rounded-lg border border-dashed border-slate-200 py-10 text-center">
           <CreditCard aria-hidden="true" className="mx-auto mb-3 text-slate-300" size={34} />
-          <p className="text-sm font-semibold text-slate-700">No saved cards yet</p>
-          <p className="mt-1 text-sm text-slate-500">Add a card to save it to your account.</p>
+          <p className="text-sm font-semibold text-slate-700">{t("No saved cards yet")}</p>
+          <p className="mt-1 text-sm text-slate-500">{t("Add a card to save it to your account.")}</p>
         </div>
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
@@ -522,7 +528,7 @@ function CreditCardSection({
                     {card.card_no}
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
-                    Expires {String(card.expire_month).padStart(2, "0")}/{card.expire_year}
+                    {t("Expires")} {String(card.expire_month).padStart(2, "0")}/{card.expire_year}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
@@ -557,11 +563,11 @@ function CreditCardSection({
       {cardFormOpen && (
         <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:p-5">
           <h3 className="font-bold text-slate-800">
-            {editingCard ? "Update card" : "Add a new card"}
+            {editingCard ? t("Update card") : t("Add a new card")}
           </h3>
           {editingCard && (
             <p className="mt-1 text-xs leading-5 text-slate-500">
-              For security, saved card numbers are masked. Enter the full card number to update it.
+              {t("For security, saved card numbers are masked. Enter the full card number to update it.")}
             </p>
           )}
           <CardForm
@@ -574,8 +580,7 @@ function CreditCardSection({
         </div>
       )}
       <p className="mt-4 text-xs leading-5 text-slate-400">
-        Card details are encrypted in the database and only the last four digits are shown.
-        Payment processing is not connected.
+        {t("Card details are encrypted in the database and only the last four digits are shown. Payment processing is not connected.")}
       </p>
     </section>
   );
@@ -584,6 +589,7 @@ function CreditCardSection({
 export function CheckoutPage() {
   const dispatch = useDispatch();
   const history = useHistory();
+  const { language, t } = useLanguage();
   const addresses = useSelector((state) => state.client.addressList);
   const cards = useSelector((state) => state.client.creditCards);
   const cart = useSelector((state) => state.shoppingCart.cart);
@@ -626,7 +632,7 @@ export function CheckoutPage() {
           return;
         }
         setLoadError(
-          error.response?.data?.message || "Could not load your saved addresses.",
+          error.response?.data?.message || t("Could not load your saved addresses."),
         );
       })
       .finally(() => {
@@ -655,7 +661,7 @@ export function CheckoutPage() {
           history.replace("/login", { from: "/checkout" });
           return;
         }
-        setCardError(error.response?.data?.message || "Could not load your saved cards.");
+        setCardError(error.response?.data?.message || t("Could not load your saved cards."));
       })
       .finally(() => {
         if (active) setCardsLoading(false);
@@ -713,10 +719,10 @@ export function CheckoutPage() {
       }
       setAddressFormFor("");
       setEditingAddress(null);
-      toast.success(editingAddress ? "Address updated." : "Address saved.");
+      toast.success(editingAddress ? t("Address updated.") : t("Address saved."));
     } catch (error) {
       setFormError(
-        error.response?.data?.message || "Could not save your address.",
+        error.response?.data?.message || t("Could not save your address."),
       );
     } finally {
       setSaving(false);
@@ -729,9 +735,9 @@ export function CheckoutPage() {
       await dispatch(deleteUserAddress(addressId));
       if (String(addressId) === shippingAddressId) setShippingAddressId("");
       if (String(addressId) === billingAddressId) setBillingAddressId("");
-      toast.success("Address deleted.");
+      toast.success(t("Address deleted."));
     } catch (error) {
-      toast.error(error.response?.data?.message || "Could not delete the address.");
+      toast.error(error.response?.data?.message || t("Could not delete the address."));
     } finally {
       setDeletingId(null);
     }
@@ -759,10 +765,10 @@ export function CheckoutPage() {
       setSelectedCardId(String(savedCard.id));
       setCardFormOpen(false);
       setEditingCard(null);
-      toast.success(editingCard ? "Card updated." : "Card saved.");
+      toast.success(editingCard ? t("Card updated.") : t("Card saved."));
     } catch (error) {
       setCardError(
-        error.response?.data?.message || "Could not save your card.",
+        error.response?.data?.message || t("Could not save your card."),
       );
     } finally {
       setCardSaving(false);
@@ -781,9 +787,9 @@ export function CheckoutPage() {
         setEditingCard(null);
         setCardFormOpen(false);
       }
-      toast.success("Card deleted.");
+      toast.success(t("Card deleted."));
     } catch (error) {
-      toast.error(error.response?.data?.message || "Could not delete the card.");
+      toast.error(error.response?.data?.message || t("Could not delete the card."));
     } finally {
       setDeletingCardId(null);
     }
@@ -791,16 +797,20 @@ export function CheckoutPage() {
 
   async function submitOrder() {
     if (!selectedShippingAddressId) {
-      setOrderError("Select or add a shipping address before ordering.");
+      setOrderError(t("Select or add a shipping address before ordering."));
       return;
     }
     if (!selectedCardId) {
-      setOrderError("Select or add a saved payment method before ordering.");
+      setOrderError(t("Select or add a saved payment method before ordering."));
       return;
     }
     const selectedProducts = cart.filter((item) => item.checked);
     if (selectedProducts.length === 0 || productsTotal <= 0) {
-      setOrderError("Select at least one product in your cart.");
+      setOrderError(t("Select at least one product in your cart."));
+      return;
+    }
+    if (selectedProducts.some(({ product }) => product.source === "fakestore")) {
+      setOrderError(t("Fake Store sample products cannot be submitted to this store's order service."));
       return;
     }
 
@@ -827,7 +837,7 @@ export function CheckoutPage() {
       setCompletedOrder(order);
     } catch (error) {
       setOrderError(
-        error.response?.data?.message || error.message || "Could not create your order.",
+        error.response?.data?.message || error.message || t("Could not create your order."),
       );
     } finally {
       setOrderSubmitting(false);
@@ -836,11 +846,11 @@ export function CheckoutPage() {
 
   function continueToPayment() {
     if (!selectedShippingAddressId) {
-      toast.error("Add or select a shipping address to continue.");
+      toast.error(t("Add or select a shipping address to continue."));
       return;
     }
     if (!billingSameAsShipping && !selectedBillingAddressId) {
-      toast.error("Add or select a billing address to continue.");
+      toast.error(t("Add or select a billing address to continue."));
       return;
     }
     setStep(2);
@@ -881,29 +891,29 @@ export function CheckoutPage() {
             size={58}
           />
           <h1 className="text-3xl font-bold text-slate-800">
-            Thank you for your order!
+            {t("Thank you for your order!")}
           </h1>
           <p className="mt-3 text-slate-600">
-            Your order has been created successfully.
+            {t("Your order has been created successfully.")}
           </p>
           <p className="mt-2 text-sm text-amber-700">
-            Payment is pending; no payment was charged.
+            {t("Payment is pending; no payment was charged.")}
           </p>
           <div className="my-7 rounded-lg bg-slate-50 p-4 text-left text-sm">
             <p className="flex justify-between gap-4">
-              <span className="text-slate-500">Order number</span>
+              <span className="text-slate-500">{t("Order number")}</span>
               <strong className="text-slate-800">#{completedOrder.id}</strong>
             </p>
             <p className="mt-3 flex justify-between gap-4">
-              <span className="text-slate-500">Order total</span>
-              <strong className="text-slate-800">{formatPrice(completedOrder.price)}</strong>
+              <span className="text-slate-500">{t("Order total")}</span>
+              <strong className="text-slate-800">{formatPrice(completedOrder.price, language)}</strong>
             </p>
           </div>
           <Link
             className="inline-flex min-h-11 items-center justify-center rounded-md bg-sky-500 px-6 text-sm font-bold text-white transition hover:bg-sky-400"
             to="/"
           >
-            Continue shopping
+            {t("Continue shopping")}
           </Link>
         </section>
       </main>
@@ -913,12 +923,12 @@ export function CheckoutPage() {
   if (loading) {
     return (
       <main
-        aria-label="Loading saved addresses"
+        aria-label={t("Loading saved addresses")}
         className="flex min-h-[60vh] flex-1 items-center justify-center text-sky-500"
         role="status"
       >
         <LoaderCircle aria-hidden="true" className="animate-spin" size={40} />
-        <span className="sr-only">Loading saved addresses</span>
+        <span className="sr-only">{t("Loading saved addresses")}</span>
       </main>
     );
   }
@@ -927,15 +937,15 @@ export function CheckoutPage() {
     <main className="flex w-full flex-1 flex-col">
       <section className="flex w-full bg-slate-50">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-5 py-8 sm:px-8 lg:px-10">
-          <h1 className="text-2xl font-bold text-slate-800">Create Order</h1>
+          <h1 className="text-2xl font-bold text-slate-800">{t("Create Order")}</h1>
           <div aria-label="Checkout steps" className="grid max-w-2xl grid-cols-2 gap-3">
             <div className={`rounded-lg border-b-4 p-4 ${step === 1 ? "border-sky-500 bg-white" : "border-emerald-500 bg-white"}`}>
-              <p className="text-xs font-bold uppercase text-sky-600">Step 1</p>
-              <p className="mt-1 font-bold text-slate-800">Address Information</p>
+              <p className="text-xs font-bold uppercase text-sky-600">{t("Step 1")}</p>
+              <p className="mt-1 font-bold text-slate-800">{t("Address Information")}</p>
             </div>
             <div className={`rounded-lg border-b-4 p-4 ${step === 2 ? "border-sky-500 bg-white" : "border-slate-200 bg-white"}`}>
-              <p className="text-xs font-bold uppercase text-slate-500">Step 2</p>
-              <p className="mt-1 font-bold text-slate-800">Payment Options</p>
+              <p className="text-xs font-bold uppercase text-slate-500">{t("Step 2")}</p>
+              <p className="mt-1 font-bold text-slate-800">{t("Payment Options")}</p>
             </div>
           </div>
         </div>
@@ -958,8 +968,7 @@ export function CheckoutPage() {
                 <div className="flex items-start gap-3 rounded-lg bg-sky-50 p-4 text-sm leading-6 text-slate-600">
                   <MapPin aria-hidden="true" className="mt-1 shrink-0 text-sky-500" size={18} />
                   <p>
-                    Addresses are saved securely to your account and can be
-                    reused for shipping or billing.
+                    {t("Addresses are saved securely to your account and can be reused for shipping or billing.")}
                   </p>
                 </div>
 
@@ -967,7 +976,7 @@ export function CheckoutPage() {
                   {...addressSectionProps}
                   section="shipping"
                   selectedId={selectedShippingAddressId}
-                  title="Shipping Address"
+                  title={t("Shipping Address")}
                 />
 
                 {!billingSameAsShipping && (
@@ -975,13 +984,13 @@ export function CheckoutPage() {
                     {...addressSectionProps}
                     section="billing"
                     selectedId={selectedBillingAddressId}
-                    title="Billing Address"
+                    title={t("Billing Address")}
                   />
                 )}
 
                 {editingAddressForm && (
                   <section className="rounded-xl border border-sky-200 bg-sky-50/50 p-5 sm:p-6">
-                    <h2 className="font-bold text-slate-800">Edit address</h2>
+                    <h2 className="font-bold text-slate-800">{t("Edit address")}</h2>
                     <AddressForm
                       address={editingAddress}
                       key={editingAddress.id}
@@ -1029,7 +1038,7 @@ export function CheckoutPage() {
                 {cardsLoading && (
                   <p className="flex items-center gap-2 text-sm text-sky-600" role="status">
                     <LoaderCircle aria-hidden="true" className="animate-spin" size={16} />
-                    Loading saved cards...
+                    {t("Loading saved cards...")}
                   </p>
                 )}
                 <button
@@ -1038,33 +1047,33 @@ export function CheckoutPage() {
                   type="button"
                 >
                   <ChevronLeft aria-hidden="true" size={17} />
-                  Back to addresses
+                  {t("Back to addresses")}
                 </button>
               </>
             )}
           </div>
 
           <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-6">
-            <h2 className="mb-5 text-xl font-bold text-slate-800">Order Summary</h2>
+            <h2 className="mb-5 text-xl font-bold text-slate-800">{t("Order Summary")}</h2>
             <dl className="flex flex-col gap-4 text-sm">
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Products total</dt>
+                <dt className="text-slate-500">{t("Products total")}</dt>
                 <dd className="whitespace-nowrap font-semibold text-slate-800">
-                  {formatPrice(productsTotal)}
+                  {formatPrice(productsTotal, language)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Shipping</dt>
-                <dd className="font-semibold text-slate-800">{formatPrice(0)}</dd>
+                <dt className="text-slate-500">{t("Shipping")}</dt>
+                <dd className="font-semibold text-slate-800">{formatPrice(0, language)}</dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-slate-500">Discount</dt>
-                <dd className="font-semibold text-emerald-600">-{formatPrice(0)}</dd>
+                <dt className="text-slate-500">{t("Discount")}</dt>
+                <dd className="font-semibold text-emerald-600">-{formatPrice(0, language)}</dd>
               </div>
               <div className="flex items-center justify-between gap-4 border-t border-slate-200 pt-4">
-                <dt className="font-bold text-slate-800">Grand total</dt>
+                <dt className="font-bold text-slate-800">{t("Grand total")}</dt>
                 <dd className="whitespace-nowrap text-lg font-bold text-sky-600">
-                  {formatPrice(productsTotal)}
+                  {formatPrice(productsTotal, language)}
                 </dd>
               </div>
             </dl>
@@ -1074,7 +1083,7 @@ export function CheckoutPage() {
                 onClick={continueToPayment}
                 type="button"
               >
-                Save and continue
+                {t("Save and continue")}
                 <ChevronRight aria-hidden="true" size={17} />
               </button>
             ) : (
@@ -1091,14 +1100,14 @@ export function CheckoutPage() {
                 {orderSubmitting && (
                   <LoaderCircle aria-hidden="true" className="animate-spin" size={17} />
                 )}
-                {orderSubmitting ? "Creating order..." : "Create Order"}
+                {orderSubmitting ? t("Creating order...") : t("Create Order")}
               </button>
             )}
             <Link
               className="mt-4 block text-center text-sm font-semibold text-slate-500 hover:text-sky-500"
               to="/cart"
             >
-              Return to cart
+              {t("Return to cart")}
             </Link>
           </aside>
         </div>

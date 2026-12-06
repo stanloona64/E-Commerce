@@ -19,7 +19,7 @@ public > Tables` after startup to see them.
 
 ## 2. Run the API
 
-Install JDK 21 or later and Maven 3.9 or later. In PowerShell, from the project
+Install JDK 17 or later and Maven 3.9 or later. In PowerShell, from the project
 root, set the PostgreSQL credentials you chose when installing PostgreSQL:
 
 ```powershell

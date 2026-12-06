@@ -7,10 +7,11 @@ import {
   setCartProductCount,
 } from "../store/shoppingCart.js";
 import { getProductPath } from "../utils/category.js";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
-function formatPrice(price) {
+function formatPrice(price, language) {
   if (typeof price !== "number") return price;
-  return new Intl.NumberFormat("tr-TR", {
+  return new Intl.NumberFormat(language === "tr" ? "tr-TR" : "en-US", {
     style: "currency",
     currency: "TRY",
   }).format(price);
@@ -18,18 +19,19 @@ function formatPrice(price) {
 
 export function CartDropdown({ cart, categories, onClose }) {
   const dispatch = useDispatch();
+  const { language, t } = useLanguage();
 
   return (
     <div
-      aria-label="Shopping cart items"
+      aria-label={t("Shopping cart items")}
       className="absolute right-0 top-full z-40 mt-3 w-[min(92vw,24rem)] rounded-lg border border-slate-100 bg-white p-4 text-slate-800 shadow-xl"
       role="dialog"
     >
-      <h2 className="mb-3 text-base font-bold">Shopping cart</h2>
+      <h2 className="mb-3 text-base font-bold">{t("Shopping Cart")}</h2>
       {cart.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <ShoppingCart aria-hidden="true" className="text-slate-300" size={30} />
-          <p className="text-sm text-slate-500">Your cart is empty.</p>
+          <p className="text-sm text-slate-500">{t("Your cart is empty.")}</p>
         </div>
       ) : (
         <>
@@ -78,7 +80,7 @@ export function CartDropdown({ cart, categories, onClose }) {
                       {product.name}
                     </Link>
                     <p className="mt-1 text-xs font-medium text-slate-500">
-                      {formatPrice(product.price)}
+                      {formatPrice(product.price, language)}
                     </p>
                     <div className="mt-2 flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -125,14 +127,14 @@ export function CartDropdown({ cart, categories, onClose }) {
             onClick={onClose}
             to="/shop"
           >
-            Continue shopping
+            {t("Continue shopping")}
           </Link>
           <Link
             className="mt-2 flex min-h-10 items-center justify-center rounded-md bg-sky-500 px-4 text-sm font-bold text-white transition hover:bg-sky-400"
             onClick={onClose}
             to="/cart"
           >
-            View full cart
+            {t("View full cart")}
           </Link>
         </>
       )}

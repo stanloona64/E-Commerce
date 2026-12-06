@@ -3,8 +3,9 @@ import { Link, useLocation } from "react-router-dom";
 import { ChevronDown, Heart, Menu, Search, ShoppingCart, UserRound, X } from "lucide-react";
 import { useSelector } from "react-redux";
 import md5 from "md5";
-import { getCategoryGenderLabel, getCategoryPath, slugifyCategoryPart } from "../utils/category.js";
+import { getCategoryPath, slugifyCategoryPart } from "../utils/category.js";
 import { CartDropdown } from "../components/CartDropdown.jsx";
+import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -23,10 +24,11 @@ export function Header() {
   const [cartOpen, setCartOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const location = useLocation();
+  const { language, setLanguage, t } = useLanguage();
   const categories = useSelector((state) => state.products.categories);
   const categoryGroups = ["kadin", "erkek"].map((gender) => ({
     gender,
-    label: getCategoryGenderLabel(gender),
+    label: t(gender === "kadin" ? "Women" : "Men"),
     categories: categories.filter(
       (category) => slugifyCategoryPart(category.gender) === gender,
     ),
@@ -35,6 +37,15 @@ export function Header() {
   const cartCount = cart.reduce((total, item) => total + item.count, 0);
   const user = useSelector((state) => state.client.user);
   const userEmail = user?.email;
+  const isAuthenticated =
+    Boolean(user?.id || userEmail) ||
+    (typeof window !== "undefined" && Boolean(window.localStorage.getItem("token")));
+  const visibleNavigation = navigation.filter(
+    (item) => !(isAuthenticated && item.label === "Sign Up"),
+  );
+  const favoritesPath = isAuthenticated
+    ? "/favorites"
+    : { pathname: "/login", state: { from: "/favorites" } };
   const avatarUrl = userEmail
     ? `https://www.gravatar.com/avatar/${md5(userEmail.trim().toLowerCase())}?d=identicon&s=64`
     : null;
@@ -58,7 +69,7 @@ export function Header() {
         </Link>
 
         <div className="hidden items-center gap-6 lg:flex">
-          {navigation.map((item) =>
+          {visibleNavigation.map((item) =>
             item.label === "Shop" ? (
               <div
                 className="flex items-center gap-1"
@@ -69,11 +80,11 @@ export function Header() {
                   className="text-sm font-semibold text-slate-600 transition hover:text-sky-500"
                   to={item.href}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </Link>
                 <button
                   aria-expanded={shopOpen}
-                  aria-label="Toggle shop categories"
+                  aria-label={t("Toggle shop categories")}
                   className="text-slate-600 hover:text-sky-500"
                   onClick={() => setShopOpen((open) => !open)}
                   type="button"
@@ -87,7 +98,7 @@ export function Header() {
                 key={item.label}
                 to={item.href}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             ) : (
               <a
@@ -95,13 +106,26 @@ export function Header() {
                 href={item.href}
                 key={item.label}
               >
-                {item.label}
+                {t(item.label)}
               </a>
             ),
           )}
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
+          <label className="sr-only" htmlFor="language-select">
+            {t("Language")}
+          </label>
+          <select
+            aria-label={t("Language")}
+            className="bg-transparent text-sm font-semibold text-slate-600 outline-none"
+            id="language-select"
+            onChange={(event) => setLanguage(event.target.value)}
+            value={language}
+          >
+            <option value="en">EN</option>
+            <option value="tr">TR</option>
+          </select>
           <div className="relative">
             {userEmail ? (
               <>
@@ -131,7 +155,7 @@ export function Header() {
                       role="menuitem"
                       to="/orders"
                     >
-                      Previous Orders
+                      {t("Previous Orders")}
                     </Link>
                   </div>
                 )}
@@ -142,12 +166,12 @@ export function Header() {
                 to={{ pathname: "/login", state: { from: location.pathname } }}
               >
                 <UserRound aria-hidden="true" size={16} />
-                <span>Login / Register</span>
+                <span>{t("Login / Register")}</span>
               </Link>
             )}
           </div>
           <button
-            aria-label="Search products"
+            aria-label={t("Search products")}
             className="text-sky-500 transition hover:text-slate-800"
             type="button"
           >
@@ -156,7 +180,7 @@ export function Header() {
           <div className="relative">
             <button
               aria-expanded={cartOpen}
-              aria-label={`Shopping cart with ${cartCount} items`}
+              aria-label={`${t("Shopping cart")} ${t("{count} items").replace("{count}", cartCount)}`}
               className="relative text-sky-500 transition hover:text-slate-800"
               onClick={() => setCartOpen((open) => !open)}
               type="button"
@@ -172,21 +196,30 @@ export function Header() {
               />
             )}
           </div>
-          <button
-            aria-label="Favorites"
+          <Link
+            aria-label={t("Favorites")}
             className="text-sky-500 transition hover:text-slate-800"
-            type="button"
+            to={favoritesPath}
           >
             <Heart aria-hidden="true" size={19} />
-          </button>
+          </Link>
         </div>
 
         <div className="flex items-center gap-4 md:hidden">
+          <select
+            aria-label={t("Language")}
+            className="bg-transparent text-sm font-semibold text-slate-600 outline-none"
+            onChange={(event) => setLanguage(event.target.value)}
+            value={language}
+          >
+            <option value="en">EN</option>
+            <option value="tr">TR</option>
+          </select>
           <div className="relative">
             {userEmail ? (
               <>
                 <button
-                  aria-label={`Account menu for ${user?.name || userEmail}`}
+                  aria-label={`${t("Account menu for")} ${user?.name || userEmail}`}
                   aria-expanded={profileOpen}
                   className="flex items-center text-sky-500"
                   onClick={() => setProfileOpen((open) => !open)}
@@ -212,14 +245,14 @@ export function Header() {
                       role="menuitem"
                       to="/orders"
                     >
-                      Previous Orders
+                      {t("Previous Orders")}
                     </Link>
                   </div>
                 )}
               </>
             ) : (
               <Link
-                aria-label="Login or register"
+                aria-label={t("Login or register")}
                 className="flex items-center text-sky-500"
                 to={{ pathname: "/login", state: { from: location.pathname } }}
               >
@@ -230,7 +263,7 @@ export function Header() {
           <div className="relative">
             <button
               aria-expanded={cartOpen}
-              aria-label={`Shopping cart with ${cartCount} items`}
+              aria-label={`${t("Shopping cart")} ${t("{count} items").replace("{count}", cartCount)}`}
               className="relative text-sky-500"
               onClick={() => setCartOpen((open) => !open)}
               type="button"
@@ -246,9 +279,17 @@ export function Header() {
               />
             )}
           </div>
+          <Link
+            aria-label={t("Favorites")}
+            className="text-sky-500"
+            onClick={() => setMenuOpen(false)}
+            to={favoritesPath}
+          >
+            <Heart aria-hidden="true" size={20} />
+          </Link>
           <button
             aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={t(menuOpen ? "Close menu" : "Open menu")}
             className="text-slate-700"
             onClick={() => setMenuOpen((open) => !open)}
             type="button"
@@ -260,7 +301,7 @@ export function Header() {
 
       {menuOpen && (
         <div className="absolute left-0 top-full flex w-full flex-col gap-5 border-t border-slate-100 bg-white px-6 py-6 shadow-lg md:hidden">
-          {navigation.map((item) =>
+          {visibleNavigation.map((item) =>
             item.label === "Shop" ? (
               <div className="flex flex-col gap-4" key={item.label}>
                 <div className="flex items-center justify-center gap-2">
@@ -269,11 +310,11 @@ export function Header() {
                     onClick={() => setMenuOpen(false)}
                     to={item.href}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Link>
                   <button
                     aria-expanded={shopOpen}
-                    aria-label="Toggle shop categories"
+                    aria-label={t("Toggle shop categories")}
                     className="text-slate-600"
                     onClick={() => setShopOpen((open) => !open)}
                     type="button"
@@ -285,7 +326,13 @@ export function Header() {
                   <div className="grid grid-cols-2 gap-6 text-left">
                     {categoryGroups.map((group) => (
                       <div className="flex flex-col gap-3" key={group.gender}>
-                        <h2 className="text-sm font-bold text-slate-800">{group.label}</h2>
+                        <Link
+                          className="text-sm font-bold text-slate-800 hover:text-sky-500"
+                          onClick={() => setMenuOpen(false)}
+                          to={`/shop/${group.gender}`}
+                        >
+                          {group.label}
+                        </Link>
                         {group.categories.map((category) => (
                           <Link
                             className="text-sm font-medium text-slate-600 hover:text-sky-500"
@@ -293,7 +340,7 @@ export function Header() {
                             onClick={() => setMenuOpen(false)}
                             to={getCategoryPath(category)}
                           >
-                            {category.name}
+                            {t(category.name)}
                           </Link>
                         ))}
                       </div>
@@ -308,7 +355,7 @@ export function Header() {
                 onClick={() => setMenuOpen(false)}
                 to={item.href}
               >
-                {item.label}
+                {t(item.label)}
               </Link>
             ) : (
               <a
@@ -317,7 +364,7 @@ export function Header() {
                 key={item.label}
                 onClick={() => setMenuOpen(false)}
               >
-                {item.label}
+                {t(item.label)}
               </a>
             ),
           )}
@@ -329,7 +376,13 @@ export function Header() {
           <div className="mx-auto grid max-w-2xl grid-cols-2 gap-12 px-8 py-6">
             {categoryGroups.map((group) => (
               <div className="flex flex-col items-start gap-4" key={group.gender}>
-                <h2 className="text-sm font-bold text-slate-800">{group.label}</h2>
+                <Link
+                  className="text-sm font-bold text-slate-800 transition hover:text-sky-500"
+                  onClick={() => setShopOpen(false)}
+                  to={`/shop/${group.gender}`}
+                >
+                  {group.label}
+                </Link>
                 {group.categories.map((category) => (
                   <Link
                     className="text-sm font-semibold text-slate-500 transition hover:text-sky-500"
@@ -337,7 +390,7 @@ export function Header() {
                     onClick={() => setShopOpen(false)}
                     to={getCategoryPath(category)}
                   >
-                    {category.name}
+                    {t(category.name)}
                   </Link>
                 ))}
               </div>
